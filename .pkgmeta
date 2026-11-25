@@ -2,6 +2,8 @@
 package-as: ControllerSafeMenu
 
 ignore:
+  # the CurseForge page text, pasted there by hand
+  - CURSEFORGE.md
   - tests
 
 manual-changelog:
