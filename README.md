@@ -1,10 +1,10 @@
 # Controller Safe Menu
 
-A context menu your addon can open without breaking World of Warcraft's controller UI.
+A context menu your addon can open without breaking World of Warcraft's controller UI (the game's **Gamepad UI** setting).
 
 ## The problem
 
-With the controller UI on (WoW Forever, or any client with the gamepad UI), the game's menus join its controller focus system. A menu that an **addon** opens with `MenuUtil.CreateContextMenu` taints that system when it opens and closes. The game then blocks a protected call:
+With the controller UI on ("Enable Gamepad UI" in WoW Forever's settings), the game's menus join its controller focus system. A menu that an **addon** opens with `MenuUtil.CreateContextMenu` taints that system when it opens and closes. The game then blocks a protected call:
 
 ```
 [ADDON_ACTION_FORBIDDEN] AddOn 'YourAddon' tried to call the protected function 'SetPreferredGamepadInteractTarget()'.
