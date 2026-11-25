@@ -1,0 +1,9 @@
+# What the BigWigs packager puts in the release zip.
+package-as: ControllerSafeMenu
+
+ignore:
+  - tests
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
