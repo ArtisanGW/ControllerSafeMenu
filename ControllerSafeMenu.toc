@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Controller Safe Menu
-## Notes: A context menu addons can open without breaking the controller UI. For addon authors: embed the file or depend on this addon.
+## Notes: A context menu addons can open without breaking the controller (Gamepad UI). For addon authors: embed the file or depend on this addon.
 ## Author: Artisan
 ## Version: @project-version@
 ## Category: Development Tools
