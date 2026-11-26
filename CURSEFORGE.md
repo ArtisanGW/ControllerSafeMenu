@@ -1,7 +1,17 @@
-**Summary:** For addon authors: a context menu your addon can open without breaking the controller (Gamepad UI). A drop-in for MenuUtil.CreateContextMenu.
-**Categories:** Libraries, Development Tools
+# Summary
 
-## Description
+For addon authors: a context menu your addon can open without breaking the controller (Gamepad UI). A drop-in for MenuUtil.CreateContextMenu.
+
+# Categories
+
+- Libraries
+- Development Tools
+
+# License
+
+MIT License
+
+# Description
 
 With the controller on ("Enable Gamepad UI"), the game's menus join its controller system. A menu that an addon opens with `MenuUtil.CreateContextMenu` breaks it when it opens and closes:
 
