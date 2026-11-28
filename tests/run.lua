@@ -58,7 +58,7 @@ local controllerUI = false
 InputUtil = { IsGamepadUIEnabled = function() return controllerUI end }
 
 local addonTable = {}
-assert(loadfile("ControllerSafeMenu.lua"))("SomeAddon", addonTable)
+assert(loadfile("Code/ControllerSafeMenu.lua"))("SomeAddon", addonTable)
 local ControllerSafeMenu = addonTable.ControllerSafeMenu
 check(ControllerSafeMenu ~= nil, "embedded, it sits on the addon's table")
 check(_G.ControllerSafeMenu == nil, "embedded, it makes no global")
@@ -124,7 +124,7 @@ check(rawget(owner, "controllerSafeMenuHooked") == nil, "nothing is written on t
 
 -- ── As its own addon: a global ──
 local ownTable = {}
-assert(loadfile("ControllerSafeMenu.lua"))("ControllerSafeMenu", ownTable)
+assert(loadfile("Code/ControllerSafeMenu.lua"))("ControllerSafeMenu", ownTable)
 check(_G.ControllerSafeMenu == ownTable.ControllerSafeMenu, "as its own addon, it's the global ControllerSafeMenu")
 
 -- ── Vanilla: no other addon ──

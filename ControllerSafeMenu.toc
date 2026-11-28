@@ -5,4 +5,4 @@
 ## Version: @project-version@
 ## Category: Development Tools
 
-ControllerSafeMenu.lua
+Code/ControllerSafeMenu.lua

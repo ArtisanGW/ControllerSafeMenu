@@ -2,8 +2,8 @@
 package-as: ControllerSafeMenu
 
 ignore:
-  # the CurseForge page text, pasted there by hand
-  - CURSEFORGE.md
+  # the CurseForge page material: its text, gallery screenshots, icon sources
+  - Data
   - tests
 
 manual-changelog:
