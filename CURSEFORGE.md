@@ -1,6 +1,6 @@
 # Summary
 
-For addon authors: a context menu your addon can open without breaking the controller (Gamepad UI). A drop-in for MenuUtil.CreateContextMenu.
+For addon authors: context menus that never break the controller. A drop-in for MenuUtil.CreateContextMenu that keeps Gamepad UI players in the game.
 
 # Categories
 
