@@ -3,6 +3,6 @@
 ## Notes: A context menu addons can open without breaking the controller (Gamepad UI). For addon authors: embed the file or depend on this addon.
 ## Author: Artisan
 ## Version: @project-version@
-## Category: Development Tools
+## Category: Unreleased Gamepad
 
 Code/ControllerSafeMenu.lua
