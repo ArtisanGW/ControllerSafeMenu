@@ -10,8 +10,8 @@
 --
 -- What it does: ControllerSafeMenu.CreateContextMenu(owner, generator) takes
 -- the same arguments as MenuUtil.CreateContextMenu.
---   • Controller UI off: it calls MenuUtil.CreateContextMenu, nothing changes.
---   • Controller UI on: it draws a small menu of its own, outside the
+--   - Controller UI off: it calls MenuUtil.CreateContextMenu, nothing changes.
+--   - Controller UI on: it draws a small menu of its own, outside the
 --     controller system, from the same generator. Nothing of the game's is
 --     replaced or hooked.
 -- The generator may use: CreateTitle, CreateButton, CreateCheckbox,
@@ -23,9 +23,9 @@
 -- it (it isn't in the game's controller system, on purpose).
 --
 -- Use, either way:
---   • embedded: copy this file into your addon, list it in your .toc before
+--   - embedded: copy this file into your addon, list it in your .toc before
 --     the files that use it, and use addonTable.ControllerSafeMenu;
---   • as its own addon: ## Dependencies: ControllerSafeMenu, then use the
+--   - as its own addon: ## Dependencies: ControllerSafeMenu, then use the
 --     global ControllerSafeMenu.
 -- Then replace MenuUtil.CreateContextMenu(owner, generator) with
 -- ControllerSafeMenu.CreateContextMenu(owner, generator).
@@ -39,9 +39,8 @@ if type(addonTable) == "table" then addonTable.ControllerSafeMenu = ControllerSa
 if addonName == "ControllerSafeMenu" then _G.ControllerSafeMenu = ControllerSafeMenu end
 
 local ROW_HEIGHT = 18
-local TITLE_HEIGHT = 20
-local DIVIDER_HEIGHT = 10
-local SPACER_HEIGHT = 8
+-- Rows of these kinds have their own height; every other kind is ROW_HEIGHT.
+local HEIGHT_BY_KIND = { title = 20, divider = 10, spacer = 8 }
 local INDENT = 12
 local PADDING = 10
 local MIN_WIDTH = 120
@@ -56,7 +55,7 @@ local RESPONSE = {
     CloseAll = MenuResponse and MenuResponse.CloseAll or 4,
 }
 
--- ── Whether to draw our own ───────────────────────────────────────────────
+-- Whether to draw our own -----------------------------------------------------
 
 function ControllerSafeMenu.IsControllerUIOn()
     return InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled() and true or false
@@ -66,7 +65,7 @@ local function GameMenuAvailable()
     return MenuUtil and MenuUtil.CreateContextMenu and true or false
 end
 
--- ── The description the generator fills ───────────────────────────────────
+-- The description the generator fills -----------------------------------------
 -- A tree of plain tables: { kind, text, isSelected, setSelected, callback,
 -- data, enabled, tooltip, response, children }.
 
@@ -82,7 +81,9 @@ local elementMetatable = {
 
 local function NewElement(kind, fields)
     local element = fields or {}
-    element.kind, element.enabled, element.children = kind, true, {}
+    element.kind = kind
+    element.enabled = true
+    element.children = {}
     return setmetatable(element, elementMetatable)
 end
 
@@ -144,13 +145,13 @@ end
 -- The rows to draw, in order, each with its depth (submenus are indented).
 function ControllerSafeMenu.Flatten(root)
     local rows = {}
-    local function Add(element, depth)
+    local function AddChildren(element, depth)
         for _, child in ipairs(element.children) do
             rows[#rows + 1] = { element = child, depth = depth }
-            Add(child, depth + 1)
+            AddChildren(child, depth + 1)
         end
     end
-    Add(root, 0)
+    AddChildren(root, 0)
     return rows
 end
 
@@ -178,7 +179,7 @@ function ControllerSafeMenu.Activate(element)
     return element.kind ~= "button"
 end
 
--- ── Drawing it ────────────────────────────────────────────────────────────
+-- Drawing it ------------------------------------------------------------------
 
 local menuFrame, rowPool
 local openOwner, openGenerator
@@ -254,7 +255,8 @@ local function AcquireRow()
 end
 
 local function DrawRow(row, entry, top)
-    local element, indent = entry.element, PADDING + entry.depth * INDENT
+    local element = entry.element
+    local indent = PADDING + entry.depth * INDENT
     local kind = element.kind
     row.element = element
     row.label:SetText(element.text or "")
@@ -263,10 +265,7 @@ local function DrawRow(row, entry, top)
     row.line:SetShown(kind == "divider")
     row.label:SetShown(kind ~= "divider" and kind ~= "spacer")
 
-    local height = ROW_HEIGHT
-    if kind == "title" then height = TITLE_HEIGHT
-    elseif kind == "divider" then height = DIVIDER_HEIGHT
-    elseif kind == "spacer" then height = SPACER_HEIGHT end
+    local height = HEIGHT_BY_KIND[kind] or ROW_HEIGHT
     row:SetHeight(height)
 
     local textLeft = indent
@@ -278,8 +277,9 @@ local function DrawRow(row, entry, top)
             row.check:SetTexCoord(0, 1, 0, 1)
         else
             row.check:SetTexture("Interface\\Buttons\\UI-RadioButton")
-            local left = IsSelected(element) and 0.25 or 0
-            row.check:SetTexCoord(left, left + 0.25, 0, 1)
+            -- The radio texture holds four pictures side by side; the second is the selected dot.
+            local pictureLeft = IsSelected(element) and 0.25 or 0
+            row.check:SetTexCoord(pictureLeft, pictureLeft + 0.25, 0, 1)
         end
         row.check:Show()
         textLeft = indent + CHECK_SIZE + 4
@@ -320,9 +320,9 @@ local function ShowOwnMenu(owner, generator)
     end
     openOwner, openGenerator = owner, generator
     menuFrame:ClearAllPoints()
-    local x, y = GetCursorPosition()
+    local cursorX, cursorY = GetCursorPosition()
     local scale = UIParent:GetEffectiveScale()
-    menuFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale, y / scale)
+    menuFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", cursorX / scale, cursorY / scale)
     Redraw()
     menuFrame:Show()
 
@@ -334,7 +334,7 @@ local function ShowOwnMenu(owner, generator)
     end
 end
 
--- ── The one call ──────────────────────────────────────────────────────────
+-- The one call ----------------------------------------------------------------
 
 function ControllerSafeMenu.CreateContextMenu(owner, generator)
     if not ControllerSafeMenu.IsControllerUIOn() and GameMenuAvailable() then
