@@ -45,7 +45,7 @@ local ControllerSafeMenu = addonTable.ControllerSafeMenu
 
 ## Tests
 
-`tests/run.sh` (needs `luajit`).
+`tests/run.sh` runs them on LuaJIT and on elune (needs `luajit`, and elune built in `External/elune` of the WoW folder, or `ELUNE` set to its `lua5.1`).
 
 ## License
 
