@@ -183,6 +183,11 @@ end
 
 local menuFrame, rowPool
 local openOwner, openGenerator
+-- The owner the mouse was pressed on when that press closed the menu. Its
+-- OnClick comes on the release, after GLOBAL_MOUSE_DOWN closed the menu, and
+-- must not open it again. Set again on every press, so it holds only the
+-- current click.
+local ownerPressedToClose
 local hookedOwners = setmetatable({}, { __mode = "k" })
 
 local function HideMenu()
@@ -243,7 +248,12 @@ local function CreateMenuFrame()
     -- A click anywhere outside closes it, like the game's menus.
     menuFrame:RegisterEvent("GLOBAL_MOUSE_DOWN")
     menuFrame:SetScript("OnEvent", function(self)
-        if self:IsShown() and not self:IsMouseOver() then HideMenu() end
+        ownerPressedToClose = nil
+        if not self:IsShown() or self:IsMouseOver() then return end
+        if openOwner and openOwner ~= UIParent and openOwner.IsMouseOver and openOwner:IsMouseOver() then
+            ownerPressedToClose = openOwner
+        end
+        HideMenu()
     end)
     menuFrame:SetScript("OnHide", HideRowTooltip)
 end
@@ -313,9 +323,14 @@ end
 
 local function ShowOwnMenu(owner, generator)
     if not menuFrame then CreateMenuFrame() end
-    -- A second open from the same owner closes it, like the game's.
+    -- A second open from the same owner closes it, like the game's. With the
+    -- mouse, the press on the owner closed it already.
     if menuFrame:IsShown() and openOwner == owner then
         HideMenu()
+        return
+    end
+    if ownerPressedToClose and ownerPressedToClose == owner then
+        ownerPressedToClose = nil
         return
     end
     openOwner, openGenerator = owner, generator

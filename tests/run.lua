@@ -32,7 +32,12 @@ local function newRegion()
     return setmetatable(region, { __index = methods })
 end
 
-CreateFrame = function() return newRegion() end
+local framesByTemplate = {}
+CreateFrame = function(_, _, _, template)
+    local frame = newRegion()
+    if template then framesByTemplate[template] = frame end
+    return frame
+end
 CreateFramePool = function(_, parent, _, resetter)
     local pool = { active = {}, inactive = {} }
     function pool:Acquire()
@@ -117,6 +122,32 @@ check(ControllerSafeMenu.IsOpen(), "...and ours opens")
 ControllerSafeMenu.CreateContextMenu(owner, generator)
 check(not ControllerSafeMenu.IsOpen(), "a second open from the same owner closes it")
 
+-- A mouse click on the owner: GLOBAL_MOUSE_DOWN on the press, the owner's OnClick on the release.
+local menuFrame = framesByTemplate.TooltipBackdropTemplate
+local function clickWithMouse(region, onClick)
+    region.mouseOver = true
+    menuFrame.scripts.OnEvent(menuFrame, "GLOBAL_MOUSE_DOWN", "LeftButton")
+    if onClick then onClick() end
+    region.mouseOver = false
+end
+local function openFromOwner() ControllerSafeMenu.CreateContextMenu(owner, generator) end
+openFromOwner()
+clickWithMouse(owner, openFromOwner)
+check(not ControllerSafeMenu.IsOpen(), "a second mouse click on the owner closes it")
+clickWithMouse(owner, openFromOwner)
+check(ControllerSafeMenu.IsOpen(), "...and the next click opens it again")
+local elsewhere = newRegion()
+clickWithMouse(elsewhere)
+check(not ControllerSafeMenu.IsOpen(), "a click outside it closes it")
+clickWithMouse(owner, openFromOwner)
+check(ControllerSafeMenu.IsOpen(), "...and a click on the owner after that opens it")
+owner.mouseOver = true
+menuFrame.scripts.OnEvent(menuFrame, "GLOBAL_MOUSE_DOWN", "LeftButton")
+owner.mouseOver = false
+clickWithMouse(owner, openFromOwner)
+check(ControllerSafeMenu.IsOpen(), "a press on the owner released elsewhere doesn't swallow the next click")
+
+ControllerSafeMenu.CreateContextMenu(owner, generator)
 ControllerSafeMenu.CreateContextMenu(owner, generator)
 owner:Hide()
 check(not ControllerSafeMenu.IsOpen(), "it closes with its owner")
