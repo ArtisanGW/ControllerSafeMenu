@@ -1,4 +1,5 @@
--- Controller Safe Menu with stand-ins for the game. From the repo root: luajit tests/run.lua
+-- Controller Safe Menu with game stand-ins. From the repo root:
+--   luajit tests/run.lua
 local failures = 0
 local function check(condition, message)
     if condition then print("ok   " .. message) else failures = failures + 1; print("FAIL " .. message) end
@@ -122,7 +123,8 @@ check(ControllerSafeMenu.IsOpen(), "...and ours opens")
 ControllerSafeMenu.CreateContextMenu(owner, generator)
 check(not ControllerSafeMenu.IsOpen(), "a second open from the same owner closes it")
 
--- A mouse click on the owner: GLOBAL_MOUSE_DOWN on the press, the owner's OnClick on the release.
+-- A mouse click on the owner: GLOBAL_MOUSE_DOWN on the press, the owner's
+-- OnClick on the release.
 local menuFrame = framesByTemplate.TooltipBackdropTemplate
 local function clickWithMouse(region, onClick)
     region.mouseOver = true

@@ -1,36 +1,6 @@
--- Controller Safe Menu
--- A context menu an addon can open without breaking the game's controller UI.
---
--- Why: with the controller UI on, the game's menus (MenuUtil) join its
--- controller focus system (Blizzard_GamepadSharedUtility's
--- FrameControlsManager, on "MenuProxy.OnShow"). A menu that an addon opens
--- taints that system as it opens and closes, and the game then blocks
--- SetPreferredGamepadInteractTarget: "Interface action failed", and the chat
--- after it. Seen on WoW Forever, 2026-11-25.
---
--- What it does: ControllerSafeMenu.CreateContextMenu(owner, generator) takes
--- the same arguments as MenuUtil.CreateContextMenu.
---   - Controller UI off: it calls MenuUtil.CreateContextMenu, nothing changes.
---   - Controller UI on: it draws a small menu of its own, outside the
---     controller system, from the same generator. Nothing of the game's is
---     replaced or hooked.
--- The generator may use: CreateTitle, CreateButton, CreateCheckbox,
--- CreateRadio, CreateDivider, CreateSpacer, and on an element SetEnabled,
--- SetTooltip and SetResponse. Children of an element (a submenu) are listed
--- under it, indented. Other element methods are accepted and do nothing.
--- The menu closes on a click outside it, on a second open, or when its
--- owner hides. It's used with the mouse: the controller can't move through
--- it (it isn't in the game's controller system, on purpose).
---
--- Use, either way:
---   - embedded: copy this file into your addon, list it in your .toc before
---     the files that use it, and use addonTable.ControllerSafeMenu;
---   - as its own addon: ## Dependencies: ControllerSafeMenu, then use the
---     global ControllerSafeMenu.
--- Then replace MenuUtil.CreateContextMenu(owner, generator) with
--- ControllerSafeMenu.CreateContextMenu(owner, generator).
---
--- https://github.com/ArtisanGW/ControllerSafeMenu (MIT license)
+-- CreateContextMenu(owner, generator), as MenuUtil's. With the controller UI
+-- on, an addon's game menu taints FrameControlsManager, so it draws its own,
+-- mouse-only. MIT license: https://github.com/ArtisanGW/ControllerSafeMenu
 local addonName, addonTable = ...
 
 local ControllerSafeMenu = {}
@@ -183,10 +153,9 @@ end
 
 local menuFrame, rowPool
 local openOwner, openGenerator
--- The owner the mouse was pressed on when that press closed the menu. Its
--- OnClick comes on the release, after GLOBAL_MOUSE_DOWN closed the menu, and
--- must not open it again. Set again on every press, so it holds only the
--- current click.
+-- The owner pressed when that press closed the menu: its OnClick comes on the
+-- release, after GLOBAL_MOUSE_DOWN closed it, and must not reopen it. Set on
+-- every press, so it holds only the current click.
 local ownerPressedToClose
 local hookedOwners = setmetatable({}, { __mode = "k" })
 
@@ -287,7 +256,8 @@ local function DrawRow(row, entry, top)
             row.check:SetTexCoord(0, 1, 0, 1)
         else
             row.check:SetTexture("Interface\\Buttons\\UI-RadioButton")
-            -- The radio texture holds four pictures side by side; the second is the selected dot.
+            -- The radio texture holds four pictures side by side; the second
+            -- is the selected dot.
             local pictureLeft = IsSelected(element) and 0.25 or 0
             row.check:SetTexCoord(pictureLeft, pictureLeft + 0.25, 0, 1)
         end
